@@ -4,9 +4,10 @@ import type { NextRequest } from 'next/server';
 const COOKIE_NAME = 'session';
 const LOGIN_URL = '/login';
 
-function decodeBase64Url(value: string): Uint8Array {
+function decodeBase64Url(value: string): ArrayBuffer {
   const base64 = value.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (value.length % 4)) % 4);
-  return Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
+  const decoded = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
+  return decoded.buffer as ArrayBuffer;
 }
 
 async function hasValidSession(token: string): Promise<boolean> {
