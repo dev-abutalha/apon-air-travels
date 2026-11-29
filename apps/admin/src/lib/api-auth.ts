@@ -14,7 +14,7 @@ export async function authorizeApi(
 
   try {
     await connectDB();
-    const user = await User.findById(session.userId).select('role active').lean();
+    const user = await User.findById(session.userId).select('role active');
     if (!user || !user.active) return unauthorized();
     if (options.roles && !options.roles.includes(user.role)) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
