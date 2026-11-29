@@ -31,19 +31,17 @@ export function HeroSlider({ slides, contact }: { slides: HeroSlideData[]; conta
   return (
     <section className="relative flex min-h-[690px] items-center overflow-hidden bg-[#10202e] text-white">
       <div className="absolute inset-0" aria-hidden="true">
-        {activeSlides.map((s, i) =>
-          s.backgroundImage?.url ? (
+        {slide.backgroundImage?.url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              key={`image-${s._id}`}
-              src={s.backgroundImage.url}
-              alt={s.backgroundImage.alt || s.title}
-              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-1000 ease-in-out motion-reduce:transition-none ${
-                i === index ? 'opacity-60' : 'opacity-0'
-              }`}
+              key={`image-${slide._id}`}
+              src={slide.backgroundImage.url}
+              alt={slide.backgroundImage.alt || slide.title}
+              fetchPriority="high"
+              decoding="async"
+              className="absolute inset-0 h-full w-full object-cover opacity-60"
             />
-          ) : null
-        )}
+          ) : null}
       </div>
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_82%_45%,rgba(32,110,193,.16)_0,rgba(7,26,48,.22)_32%,rgba(7,26,48,.92)_75%)]" />
       <div className="hero-orb absolute -right-32 top-20 h-96 w-96 rounded-full bg-cyan-300/10 blur-3xl" />

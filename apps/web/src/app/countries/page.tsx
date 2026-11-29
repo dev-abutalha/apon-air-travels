@@ -27,18 +27,7 @@ export default async function CountriesPage() {
           )}
         </div>
       </div>
-      <section className="bg-blue-900 py-12 text-center text-white">
-        <div className="container mx-auto px-4">
-          <h2 className="text-2xl font-bold">Destination not listed?</h2>
-          <p className="mt-2 text-blue-200">We provide consultancy for many more countries.</p>
-          <Link
-            href="/contact"
-            className="mt-6 inline-block rounded-lg bg-white px-8 py-3 font-semibold text-blue-900 hover:bg-blue-50"
-          >
-            Ask Us
-          </Link>
-        </div>
-      </section>
+
     </>
   );
 }

@@ -26,7 +26,7 @@ export function TestimonialsSection({ testimonials }: { testimonials: Testimonia
               <div className="flex items-center gap-3">
                 {t.photo?.url ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={t.photo.url} alt={t.name} className="h-10 w-10 rounded-full object-cover" />
+                  <img src={t.photo.url} alt={t.name} loading="lazy" decoding="async" className="h-10 w-10 rounded-full object-cover" />
                 ) : (
                   <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white">
                     {t.name.charAt(0)}

@@ -30,6 +30,8 @@ export function CountriesSection({ countries }: { countries: CountryCard[] }) {
                 <img
                   src={country.heroImage?.url || fallbackCountryImage}
                   alt={`${country.name} travel destination`}
+                  loading="lazy"
+                  decoding="async"
                   className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#062f5f]/45 via-transparent to-transparent" />
@@ -37,7 +39,7 @@ export function CountriesSection({ countries }: { countries: CountryCard[] }) {
               <div className="relative p-5"><div className="absolute -top-7 left-5 flex h-12 w-14 items-center justify-center overflow-hidden rounded-lg ">
                 {country.flag?.url ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={country.flag.url} alt={country.name} className="h-full w-full object-contain" />
+                  <img src={country.flag.url} alt={country.name} loading="lazy" decoding="async" className="h-full w-full object-contain" />
                 ) : (
                   '🌐'
                 )}

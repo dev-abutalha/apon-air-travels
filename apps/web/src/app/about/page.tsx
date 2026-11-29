@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { PageBanner } from '@/components/site/page-banner';
 import { getSettings } from '@/lib/data';
 
@@ -53,6 +54,25 @@ export default async function AboutPage() {
                 <p className="mt-2 text-sm text-slate-500">{s.label}</p>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+      <section className="bg-white py-12">
+        <div className="container mx-auto px-4">
+          <div className="flex flex-col gap-5 rounded-2xl border border-blue-100 bg-blue-50/60 p-6 sm:p-8 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h3 className="text-xl font-bold text-slate-900">Refund &amp; Cancellation Policy</h3>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
+                Please review our terms for cancellations, refunds, reissues, and changes to flights,
+                hotels, tour packages, and visa services before booking.
+              </p>
+            </div>
+            <Link
+              href="/refund-policy"
+              className="inline-flex shrink-0 items-center justify-center rounded-lg bg-blue-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-800"
+            >
+              Read the Policy
+            </Link>
           </div>
         </div>
       </section>

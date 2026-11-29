@@ -4,7 +4,6 @@ import { CountriesSection } from '@/features/countries';
 import { TestimonialsSection } from '@/features/testimonials';
 import { GallerySection } from '@/features/gallery';
 import { FAQSection } from '@/features/faq';
-import { ContactSection } from '@/features/contact';
 import { BlogSection } from '@/features/blog/blog-section';
 import Link from 'next/link';
 import { ArrowRight, Award, CheckCircle2, Headphones, MapPin, ShieldCheck, UsersRound } from 'lucide-react';
@@ -51,7 +50,6 @@ export default async function HomePage() {
       <GallerySection albums={albums} />
       <BlogSection posts={posts} />
       <FAQSection faqs={faqs} />
-      <ContactSection phone={settings.contactPhone} email={settings.contactEmail} />
     </>
   );
 }

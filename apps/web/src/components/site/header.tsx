@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { Menu, X, Plane, Phone, Mail, MapPin, Clock3, ChevronDown } from 'lucide-react';
+import { Menu, X, Plane, Phone, Mail, MapPin, Clock3 } from 'lucide-react';
+import { LanguageSwitcher } from './language-switcher';
 
 interface NavItem {
   label: string;
@@ -79,13 +80,16 @@ export function Header({ nav, siteName, logo, darkBackgroundLogo, contactPhone, 
           ))}
         </nav>
 
-        <button
-          onClick={() => setOpen(!open)}
-          className={`rounded-md p-2 lg:hidden ${isHome ? 'text-white hover:bg-white/10' : 'text-slate-700 hover:bg-slate-100'}`}
-          aria-label="Toggle menu"
-        >
-          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
+        <div className="flex items-center gap-2">
+          <LanguageSwitcher />
+          <button
+            onClick={() => setOpen(!open)}
+            className={`rounded-md p-2 lg:hidden ${isHome ? 'text-white hover:bg-white/10' : 'text-slate-700 hover:bg-slate-100'}`}
+            aria-label="Toggle menu"
+          >
+            {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
       </div>
 
       {open && (
