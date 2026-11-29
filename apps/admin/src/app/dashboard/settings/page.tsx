@@ -2,10 +2,11 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, useEffect } from 'react';
-import { Save, Loader2, Plus, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
+import { Plus, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
 import ImagePicker from '@/components/image-picker';
 import { useToast } from '@/components/toaster';
 import { PageHeading } from '@/components/page-heading';
+import { FormActionBar } from '@/components/form-action-bar';
 
 interface NavItem {
   label: string;
@@ -74,8 +75,8 @@ export default function SettingsPage() {
       if (!r.ok) throw new Error();
       return r.json();
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['settings'] });
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ['settings'], refetchType: 'all' });
       toast('Settings saved successfully');
     },
     onError: () => {
@@ -106,16 +107,16 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeading title="Site settings" description="Manage branding, public contact details, navigation, and website content." actions={
-        <button
-          onClick={() => mut.mutate(form)}
-          disabled={mut.isPending}
-          className="flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-800 disabled:opacity-50"
-        >
-          {mut.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-          {mut.isPending ? 'Saving...' : 'Save Changes'}
-        </button>
-      } />
+      <PageHeading title="Site settings" description="Manage branding, public contact details, navigation, and website content." />
+
+      <FormActionBar
+        className="-mx-4 rounded-xl border border-slate-200 shadow-sm sm:-mx-6 lg:-mx-8"
+        title="Save your changes"
+        description="Changes apply to the public website immediately."
+        saveLabel="Save Changes"
+        saving={mut.isPending}
+        onSave={() => mut.mutate(form)}
+      />
 
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="mb-4 text-lg font-semibold">Branding</h2>

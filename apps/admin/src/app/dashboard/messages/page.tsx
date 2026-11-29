@@ -30,7 +30,7 @@ export default function MessagesPage() {
       });
       if (!r.ok) throw new Error();
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['messages'] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['messages'], refetchType: 'all' }),
   });
 
   const del = useMutation({
@@ -38,7 +38,7 @@ export default function MessagesPage() {
       const r = await fetch(`/api/contact/${id}`, { method: 'DELETE' });
       if (!r.ok) throw new Error();
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['messages'] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['messages'], refetchType: 'all' }),
   });
 
   return (

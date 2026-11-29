@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, Loader2, Search, ArrowLeft } from 'lucide-react';
 import ImagePicker from '@/components/image-picker';
 import { PageHeading } from '@/components/page-heading';
+import { FormActionBar } from '@/components/form-action-bar';
 
 export default function BlogPage() {
   const qc = useQueryClient();
@@ -21,9 +22,9 @@ export default function BlogPage() {
   const [statusFilter, setStatusFilter] = useState('all');
   const mut = useMutation({
     mutationFn: async (d: any) => { const r = await fetch(edit ? `/api/blog/${edit._id}` : '/api/blog', { method: edit ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }); if (!r.ok) throw new Error(); return r.json(); },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['blog-posts'] }); setShow(false); setEdit(null); setTitle(''); setSlug(''); setContent(''); setExcerpt(''); setCoverImageUrl(''); setPublished(true); },
+    onSuccess: async () => { await qc.invalidateQueries({ queryKey: ['blog-posts'], refetchType: 'all' }); setShow(false); setEdit(null); setTitle(''); setSlug(''); setContent(''); setExcerpt(''); setCoverImageUrl(''); setPublished(true); },
   });
-  const del = useMutation({ mutationFn: async (id: string) => { await fetch(`/api/blog/${id}`, { method: 'DELETE' }); }, onSuccess: () => qc.invalidateQueries({ queryKey: ['blog-posts'] }) });
+  const del = useMutation({ mutationFn: async (id: string) => { await fetch(`/api/blog/${id}`, { method: 'DELETE' }); }, onSuccess: () => qc.invalidateQueries({ queryKey: ['blog-posts'], refetchType: 'all' }) });
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('entry') === 'new') {
@@ -46,7 +47,15 @@ export default function BlogPage() {
           : <button onClick={() => { setShow(true); setEdit(null); setTitle(''); setSlug(''); setContent(''); setExcerpt(''); setCoverImageUrl(''); setPublished(true); }} className="flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-800"><Plus className="h-4 w-4" /> New post</button>
       } />
       {show && <div className="mb-6 rounded-2xl border border-blue-100 bg-white p-6 shadow-lg shadow-blue-950/[.03]">
-        <h2 className="mb-4 text-lg font-semibold">{edit ? 'Edit' : 'New'} Post</h2>
+        <FormActionBar
+          className="-mx-6 -mt-6 mb-5 rounded-t-2xl px-6"
+          title={`${edit ? 'Edit' : 'New'} Post`}
+          description="Save your post details below whenever you are ready."
+          saving={mut.isPending}
+          saveLabel={edit ? 'Update' : 'Save'}
+          onCancel={() => { setShow(false); setEdit(null); }}
+          onSave={() => mut.mutate({ title, slug, content, excerpt, coverImage: coverImageUrl ? { url: coverImageUrl, alt: title } : null, published, publishedAt: published ? new Date().toISOString() : undefined })}
+        />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div><label className="block text-sm font-medium mb-1">Title</label><input value={title} onChange={e => setTitle(e.target.value)} className="w-full rounded-lg border px-3 py-2 text-sm" /></div>
           <div><label className="block text-sm font-medium mb-1">Slug</label><input value={slug} onChange={e => setSlug(e.target.value)} className="w-full rounded-lg border px-3 py-2 text-sm" /></div>
@@ -55,7 +64,6 @@ export default function BlogPage() {
         <div className="mt-4"><ImagePicker label="Cover Image" value={coverImageUrl} onChange={setCoverImageUrl} /></div>
         <div className="mt-4"><label className="block text-sm font-medium mb-1">Content</label><textarea value={content} onChange={e => setContent(e.target.value)} className="w-full rounded-lg border px-3 py-2 text-sm" rows={6} /></div>
         <div className="mt-4 flex items-center gap-4"><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={published} onChange={e => setPublished(e.target.checked)} /> Published</label></div>
-        <div className="mt-4 flex gap-2"><button onClick={() => mut.mutate({ title, slug, content, excerpt, coverImage: coverImageUrl ? { url: coverImageUrl, alt: title } : null, published, publishedAt: published ? new Date().toISOString() : undefined })} disabled={mut.isPending} className="rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-50">{mut.isPending ? <Loader2 className="h-4 w-4 animate-spin inline" /> : null} {edit ? 'Update' : 'Publish'}</button><button onClick={() => { setShow(false); setEdit(null); }} className="rounded-lg border px-4 py-2 text-sm">Cancel</button></div>
       </div>}
       {!show && <>
       <div className="mb-3 flex flex-wrap items-center gap-3">

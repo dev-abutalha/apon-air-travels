@@ -1,5 +1,5 @@
 {
-  "extends": "@apon-air/config/src/typescript.json",
+  "extends": "@apon-air/config/typescript",
   "compilerOptions": {
     "outDir": "dist",
     "rootDir": "src"

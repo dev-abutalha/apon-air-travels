@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, Loader2, Search, ArrowLeft } from 'lucide-react';
 import { PageHeading } from '@/components/page-heading';
+import { FormActionBar } from '@/components/form-action-bar';
 
 export default function VisaTypesPage() {
   const qc = useQueryClient();
@@ -55,7 +56,10 @@ export default function VisaTypesPage() {
       if (!r.ok) throw new Error();
       return r.json();
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['visa-types'] }); reset(); },
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ['visa-types'], refetchType: 'all' });
+      reset();
+    },
   });
 
   const del = useMutation({
@@ -63,7 +67,7 @@ export default function VisaTypesPage() {
       const r = await fetch(`/api/visa-types/${id}`, { method: 'DELETE' });
       if (!r.ok) throw new Error();
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['visa-types'] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['visa-types'], refetchType: 'all' }),
   });
 
   const openEdit = (v: any) => {
@@ -102,7 +106,21 @@ export default function VisaTypesPage() {
 
       {show && (
         <div className="mb-6 rounded-2xl border border-blue-100 bg-white p-6 shadow-lg shadow-blue-950/[.03]">
-          <h2 className="mb-4 text-lg font-semibold">{edit ? 'Edit' : 'Add'} Visa Type</h2>
+          <FormActionBar
+            className="-mx-6 -mt-6 mb-5 rounded-t-2xl px-6"
+            title={`${edit ? 'Edit' : 'Add'} Visa Type`}
+            description="Save the visa product details below whenever you are ready."
+            saving={mut.isPending}
+            disabled={!countryId}
+            saveLabel={edit ? 'Update' : 'Save'}
+            onCancel={reset}
+            onSave={() => mut.mutate({
+              countryId, title, slug, description,
+              documents: documents.split('\n').map(s => s.trim()).filter(Boolean),
+              eligibility: eligibility.split('\n').map(s => s.trim()).filter(Boolean),
+              fees, duration, processingTime, published, order: edit?.order ?? 0,
+            })}
+          />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
               <label className="block text-sm font-medium mb-1">Country *</label>
@@ -121,21 +139,6 @@ export default function VisaTypesPage() {
             <div className="sm:col-span-3"><label className="block text-sm font-medium mb-1">Eligibility (one per line)</label><textarea value={eligibility} onChange={e => setEligibility(e.target.value)} className={inputClass} rows={3} /></div>
             <div><label className="block text-sm font-medium mb-1">Published</label><select value={published ? 'true' : 'false'} onChange={e => setPublished(e.target.value === 'true')} className={inputClass}><option value="true">Yes</option><option value="false">No</option></select></div>
             <div><label className="block text-sm font-medium mb-1">Order</label><input type="number" value={edit?.order ?? 0} onChange={e => setEdit({ ...edit, order: Number(e.target.value) })} className={inputClass} /></div>
-          </div>
-          <div className="mt-4 flex gap-2">
-            <button
-              onClick={() => mut.mutate({
-                countryId, title, slug, description,
-                documents: documents.split('\n').map(s => s.trim()).filter(Boolean),
-                eligibility: eligibility.split('\n').map(s => s.trim()).filter(Boolean),
-                fees, duration, processingTime, published, order: edit?.order ?? 0,
-              })}
-              disabled={mut.isPending || !countryId}
-              className="rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-50"
-            >
-              {mut.isPending ? <Loader2 className="h-4 w-4 animate-spin inline" /> : null} {edit ? 'Update' : 'Create'}
-            </button>
-            <button onClick={reset} className="rounded-lg border px-4 py-2 text-sm">Cancel</button>
           </div>
         </div>
       )}

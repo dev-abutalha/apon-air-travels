@@ -26,22 +26,28 @@ export function HeroSlider({ slides, contact }: { slides: HeroSlideData[]; conta
   const fallback: HeroSlideData = { _id: 'fallback', title: 'Your Trusted Visa & Travel Consultancy', subtitle: 'We provide professional visa consultation and travel guidance for individuals, families and businesses to destinations around the world.', buttons: [{ label: 'Explore Visa Guides', href: '/countries' }, { label: 'Contact Us', href: '/contact', variant: 'secondary' }], highlights: ['Tourist Visa', 'Student Visa', 'Business Visa', 'Documentation Support'] };
   const activeSlides = total ? slides : [fallback];
 
-  const slide = activeSlides[index % activeSlides.length];
+  const activeIndex = index % activeSlides.length;
+  const slide = activeSlides[activeIndex];
 
   return (
     <section className="relative flex min-h-[690px] items-center overflow-hidden bg-[#10202e] text-white">
       <div className="absolute inset-0" aria-hidden="true">
-        {slide.backgroundImage?.url ? (
+        {activeSlides.map((s, i) =>
+          s.backgroundImage?.url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              key={`image-${slide._id}`}
-              src={slide.backgroundImage.url}
-              alt={slide.backgroundImage.alt || slide.title}
-              fetchPriority="high"
+              key={`image-${s._id}`}
+              src={s.backgroundImage.url}
+              alt=""
+              fetchPriority={i === 0 ? 'high' : 'low'}
+              loading={i === 0 ? 'eager' : 'lazy'}
               decoding="async"
-              className="absolute inset-0 h-full w-full object-cover opacity-60"
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1200ms] ease-in-out motion-reduce:transition-none ${
+                i === activeIndex ? 'opacity-60' : 'opacity-0'
+              }`}
             />
-          ) : null}
+          ) : null,
+        )}
       </div>
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_82%_45%,rgba(32,110,193,.16)_0,rgba(7,26,48,.22)_32%,rgba(7,26,48,.92)_75%)]" />
       <div className="hero-orb absolute -right-32 top-20 h-96 w-96 rounded-full bg-cyan-300/10 blur-3xl" />
@@ -102,7 +108,7 @@ export function HeroSlider({ slides, contact }: { slides: HeroSlideData[]; conta
               <button
                 key={s._id}
                 onClick={() => setIndex(i)}
-                className={`h-2 rounded-full transition-all ${i === index ? 'w-8 bg-white' : 'w-2 bg-white/50'}`}
+                className={`h-2 rounded-full transition-all ${i === activeIndex ? 'w-8 bg-white' : 'w-2 bg-white/50'}`}
                 aria-label={`Go to slide ${i + 1}`}
               />
             ))}

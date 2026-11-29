@@ -3,8 +3,9 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, Loader2, ArrowLeft } from 'lucide-react';
-import ImagePicker from '@/components/image-picker';
+import MultiImageUpload from '@/components/multi-image-upload';
 import { PageHeading } from '@/components/page-heading';
+import { FormActionBar } from '@/components/form-action-bar';
 
 export default function GalleryPage() {
   const qc = useQueryClient();
@@ -34,8 +35,8 @@ export default function GalleryPage() {
       if (!r.ok) throw new Error();
       return r.json();
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['gallery-albums'] });
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ['gallery-albums'], refetchType: 'all' });
       reset();
     },
   });
@@ -45,7 +46,7 @@ export default function GalleryPage() {
       const r = await fetch(`/api/gallery/${id}`, { method: 'DELETE' });
       if (!r.ok) throw new Error();
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['gallery-albums'] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['gallery-albums'], refetchType: 'all' }),
   });
 
   const reset = () => {
@@ -81,7 +82,9 @@ export default function GalleryPage() {
     setTitle(a.title);
     setSlug(a.slug);
     setDescription(a.description || '');
-    setImageUrls((a.images || []).map((i: any) => i.url));
+    const urls = (a.images || []).map((i: any) => i.url);
+    if (!urls.length && a.coverImage?.url) urls.push(a.coverImage.url);
+    setImageUrls(urls);
     setPublished(a.published ?? true);
     setShow(true);
   };
@@ -96,30 +99,35 @@ export default function GalleryPage() {
 
       {show && (
         <div className="mb-6 rounded-2xl border border-blue-100 bg-white p-6 shadow-lg shadow-blue-950/[.03]">
-          <h2 className="mb-4 text-lg font-semibold">{edit ? 'Edit' : 'New'} Album</h2>
+          <FormActionBar
+            className="-mx-6 -mt-6 mb-5 rounded-t-2xl px-6"
+            title={`${edit ? 'Edit' : 'New'} Album`}
+            description="Save your album details and images at any time."
+            saving={mut.isPending}
+            saveLabel={edit ? 'Update' : 'Save'}
+            onCancel={reset}
+            onSave={() => mut.mutate({
+              title,
+              slug,
+              description,
+              published,
+              images: imageUrls.map((url) => url.trim()).filter(Boolean).map((url) => ({ url })),
+              coverImage: imageUrls.map((url) => url.trim()).filter(Boolean)[0]
+                ? { url: imageUrls.map((url) => url.trim()).filter(Boolean)[0] }
+                : null,
+            })}
+          />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div><label className="block text-sm font-medium mb-1">Title</label><input value={title} onChange={e => setTitle(e.target.value)} className="w-full rounded-lg border px-3 py-2 text-sm" /></div>
             <div><label className="block text-sm font-medium mb-1">Slug</label><input value={slug} onChange={e => setSlug(e.target.value)} className="w-full rounded-lg border px-3 py-2 text-sm" /></div>
             <div className="sm:col-span-2"><label className="block text-sm font-medium mb-1">Description</label><input value={description} onChange={e => setDescription(e.target.value)} className="w-full rounded-lg border px-3 py-2 text-sm" /></div>
             <div className="sm:col-span-2">
-              <div className="mb-3 flex items-center justify-between">
-                <div>
-                  <label className="block text-sm font-medium">Album images</label>
-                  <p className="mt-1 text-xs text-muted-foreground">Upload or choose each image. The first image is used as the cover.</p>
-                </div>
-                <button type="button" onClick={() => setImageUrls((urls) => [...urls, ''])} className="flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium hover:bg-accent">
-                  <Plus className="h-3.5 w-3.5" /> Add image
-                </button>
-              </div>
-              <div className="space-y-3">
-                {imageUrls.map((url, index) => (
-                  <div key={index} className="flex items-start gap-3">
-                    <div className="min-w-0 flex-1"><ImagePicker label={`Album image ${index + 1}`} value={url} onChange={(value) => setImageUrls((urls) => urls.map((item, itemIndex) => itemIndex === index ? value : item))} /></div>
-                    <button type="button" onClick={() => setImageUrls((urls) => urls.filter((_, itemIndex) => itemIndex !== index))} className="mt-7 rounded-lg border p-2 text-red-600 hover:bg-red-50" title="Remove image"><Trash2 className="h-4 w-4" /></button>
-                  </div>
-                ))}
-                {!imageUrls.length && <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">No images added yet.</div>}
-              </div>
+              <MultiImageUpload
+                label="Album images"
+                hint="Drag & drop or select multiple images at once. The first image is used as the album cover — use the arrows and star to reorder."
+                value={imageUrls}
+                onChange={setImageUrls}
+              />
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Published</label>
@@ -128,25 +136,6 @@ export default function GalleryPage() {
                 <option value="false">No</option>
               </select>
             </div>
-          </div>
-          <div className="mt-4 flex gap-2">
-            <button
-              onClick={() => mut.mutate({
-                title,
-                slug,
-                description,
-                published,
-                images: imageUrls.map((url) => url.trim()).filter(Boolean).map((url) => ({ url })),
-                coverImage: imageUrls.map((url) => url.trim()).filter(Boolean)[0]
-                  ? { url: imageUrls.map((url) => url.trim()).filter(Boolean)[0] }
-                  : null,
-              })}
-              disabled={mut.isPending}
-              className="rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-50"
-            >
-              {mut.isPending ? <Loader2 className="h-4 w-4 animate-spin inline" /> : null} {edit ? 'Update' : 'Create'}
-            </button>
-            <button onClick={reset} className="rounded-lg border px-4 py-2 text-sm">Cancel</button>
           </div>
         </div>
       )}

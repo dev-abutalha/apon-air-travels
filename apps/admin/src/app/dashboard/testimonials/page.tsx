@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Plus, Pencil, Trash2, Star, Loader2 } from 'lucide-react';
 import ImagePicker from '@/components/image-picker';
 import { PageHeading } from '@/components/page-heading';
+import { FormActionBar } from '@/components/form-action-bar';
 
 export default function TestimonialsPage() {
   const qc = useQueryClient();
@@ -41,7 +42,10 @@ export default function TestimonialsPage() {
       if (!r.ok) throw new Error();
       return r.json();
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['testimonials'] }); reset(); },
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ['testimonials'], refetchType: 'all' });
+      reset();
+    },
   });
 
   const del = useMutation({
@@ -49,7 +53,7 @@ export default function TestimonialsPage() {
       const r = await fetch(`/api/testimonials/${id}`, { method: 'DELETE' });
       if (!r.ok) throw new Error();
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['testimonials'] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['testimonials'], refetchType: 'all' }),
   });
 
   const openEdit = (t: any) => {
@@ -72,7 +76,15 @@ export default function TestimonialsPage() {
 
       {show && (
         <div className="mb-6 rounded-2xl border border-blue-100 bg-white p-6 shadow-lg shadow-blue-950/[.03]">
-          <h2 className="mb-4 text-lg font-semibold">{edit ? 'Edit' : 'Add'} Testimonial</h2>
+          <FormActionBar
+            className="-mx-6 -mt-6 mb-5 rounded-t-2xl px-6"
+            title={`${edit ? 'Edit' : 'Add'} Testimonial`}
+            description="Save the review below whenever you are ready."
+            saving={mut.isPending}
+            saveLabel={edit ? 'Update' : 'Save'}
+            onCancel={reset}
+            onSave={() => mut.mutate({ name, country, photo: photoUrl ? { url: photoUrl, alt: name } : null, comment, rating, featured, published })}
+          />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div><label className="block text-sm font-medium mb-1">Client Name</label><input value={name} onChange={e => setName(e.target.value)} className={inputClass} /></div>
             <div><label className="block text-sm font-medium mb-1">Country</label><input value={country} onChange={e => setCountry(e.target.value)} className={inputClass} /></div>
@@ -92,16 +104,6 @@ export default function TestimonialsPage() {
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={published} onChange={e => setPublished(e.target.checked)} /> Published</label>
             </div>
             <div className="sm:col-span-2"><label className="block text-sm font-medium mb-1">Comment</label><textarea value={comment} onChange={e => setComment(e.target.value)} className={inputClass} rows={4} /></div>
-          </div>
-          <div className="mt-4 flex gap-2">
-            <button
-              onClick={() => mut.mutate({ name, country, photo: photoUrl ? { url: photoUrl, alt: name } : null, comment, rating, featured, published })}
-              disabled={mut.isPending}
-              className="rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-50"
-            >
-              {mut.isPending ? <Loader2 className="h-4 w-4 animate-spin inline" /> : null} {edit ? 'Update' : 'Create'}
-            </button>
-            <button onClick={reset} className="rounded-lg border px-4 py-2 text-sm">Cancel</button>
           </div>
         </div>
       )}

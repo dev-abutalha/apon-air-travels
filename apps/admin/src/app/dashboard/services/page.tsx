@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, Loader2, Search, ArrowLeft } from 'lucide-react';
 import ImagePicker from '@/components/image-picker';
 import { PageHeading } from '@/components/page-heading';
+import { FormActionBar } from '@/components/form-action-bar';
 
 export default function ServicesPage() {
   const qc = useQueryClient();
@@ -45,7 +46,10 @@ export default function ServicesPage() {
       if (!r.ok) throw new Error();
       return r.json();
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['services'] }); reset(); },
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ['services'], refetchType: 'all' });
+      reset();
+    },
   });
 
   const del = useMutation({
@@ -53,7 +57,7 @@ export default function ServicesPage() {
       const r = await fetch(`/api/services/${id}`, { method: 'DELETE' });
       if (!r.ok) throw new Error();
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['services'] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['services'], refetchType: 'all' }),
   });
 
   const openEdit = (s: any) => {
@@ -90,7 +94,21 @@ export default function ServicesPage() {
 
       {show && (
         <div className="mb-6 rounded-2xl border border-blue-100 bg-white p-6 shadow-lg shadow-blue-950/[.03]">
-          <h2 className="mb-4 text-lg font-semibold">{edit ? 'Edit' : 'Add'} Service</h2>
+          <FormActionBar
+            className="-mx-6 -mt-6 mb-5 rounded-t-2xl px-6"
+            title={`${edit ? 'Edit' : 'Add'} Service`}
+            description="Save the service details below whenever you are ready."
+            saving={mut.isPending}
+            saveLabel={edit ? 'Update' : 'Save'}
+            onCancel={reset}
+            onSave={() => mut.mutate({
+              title, slug, description, icon,
+              image: imageUrl ? { url: imageUrl, alt: title } : null,
+              features: features.split('\n').map(s => s.trim()).filter(Boolean),
+              cta: ctaLabel && ctaHref ? { label: ctaLabel, href: ctaHref } : undefined,
+              published, order: edit?.order ?? 0,
+            })}
+          />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div><label className="block text-sm font-medium mb-1">Title</label><input value={title} onChange={e => setTitle(e.target.value)} className={inputClass} /></div>
             <div><label className="block text-sm font-medium mb-1">Slug</label><input value={slug} onChange={e => setSlug(e.target.value)} className={inputClass} /></div>
@@ -102,22 +120,6 @@ export default function ServicesPage() {
             <div><label className="block text-sm font-medium mb-1">CTA Href</label><input value={ctaHref} onChange={e => setCtaHref(e.target.value)} className={inputClass} /></div>
             <div><label className="block text-sm font-medium mb-1">Published</label><select value={published ? 'true' : 'false'} onChange={e => setPublished(e.target.value === 'true')} className={inputClass}><option value="true">Yes</option><option value="false">No</option></select></div>
             <div><label className="block text-sm font-medium mb-1">Order</label><input type="number" value={edit?.order ?? 0} onChange={e => setEdit({ ...edit, order: Number(e.target.value) })} className={inputClass} /></div>
-          </div>
-          <div className="mt-4 flex gap-2">
-            <button
-              onClick={() => mut.mutate({
-                title, slug, description, icon,
-                image: imageUrl ? { url: imageUrl, alt: title } : null,
-                features: features.split('\n').map(s => s.trim()).filter(Boolean),
-                cta: ctaLabel && ctaHref ? { label: ctaLabel, href: ctaHref } : undefined,
-                published, order: edit?.order ?? 0,
-              })}
-              disabled={mut.isPending}
-              className="rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-50"
-            >
-              {mut.isPending ? <Loader2 className="h-4 w-4 animate-spin inline" /> : null} {edit ? 'Update' : 'Create'}
-            </button>
-            <button onClick={reset} className="rounded-lg border px-4 py-2 text-sm">Cancel</button>
           </div>
         </div>
       )}

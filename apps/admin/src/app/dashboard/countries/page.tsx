@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, Loader2, FolderPlus, FolderMinus, Search, ArrowLeft } from 'lucide-react';
 import ImagePicker from '@/components/image-picker';
 import { PageHeading } from '@/components/page-heading';
+import { FormActionBar } from '@/components/form-action-bar';
 
 interface ReqSection {
   title: string;
@@ -55,14 +56,17 @@ export default function CountriesPage() {
       if (!r.ok) throw new Error();
       return r.json();
     },
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['countries'] }); reset(); },
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ['countries'], refetchType: 'all' });
+      reset();
+    },
   });
   const del = useMutation({
     mutationFn: async (id: string) => {
       const r = await fetch(`/api/countries/${id}`, { method: 'DELETE' });
       if (!r.ok) throw new Error();
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['countries'] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['countries'], refetchType: 'all' }),
   });
 
   const openEdit = (c: any) => {
@@ -104,7 +108,22 @@ export default function CountriesPage() {
 
       {show && (
         <div className="mb-6 rounded-2xl border border-blue-100 bg-white p-6 shadow-lg shadow-blue-950/[.03]">
-          <h2 className="mb-4 text-lg font-semibold">{edit ? 'Edit' : 'Add'} Country</h2>
+          <FormActionBar
+            className="-mx-6 -mt-6 mb-5 rounded-t-2xl px-6"
+            title={`${edit ? 'Edit' : 'Add'} Country`}
+            description="Save destination details, fees, and visa requirements below."
+            saving={mut.isPending}
+            saveLabel={edit ? 'Update' : 'Save'}
+            onCancel={reset}
+            onSave={() => mut.mutate({
+              name, slug, description, overview,
+              flag: flagUrl ? { url: flagUrl } : null,
+              heroImage: heroUrl ? { url: heroUrl } : null,
+              processingTime, fee, embassyInfo,
+              requirements: requirements.map((s) => ({ title: s.title.trim(), items: s.items.split('\n').map(x => x.trim()).filter(Boolean) })),
+              published, order: edit?.order ?? 0,
+            })}
+          />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div><label className="block text-sm font-medium mb-1">Name</label><input value={name} onChange={e => setName(e.target.value)} className={inputClass} /></div>
             <div><label className="block text-sm font-medium mb-1">Slug</label><input value={slug} onChange={e => setSlug(e.target.value)} className={inputClass} /></div>
@@ -149,23 +168,6 @@ export default function CountriesPage() {
                 </div>
               ))}
             </div>
-          </div>
-          <div className="mt-4 flex gap-2">
-            <button
-              onClick={() => mut.mutate({
-                name, slug, description, overview,
-                flag: flagUrl ? { url: flagUrl } : null,
-                heroImage: heroUrl ? { url: heroUrl } : null,
-                processingTime, fee, embassyInfo,
-                requirements: requirements.map((s) => ({ title: s.title.trim(), items: s.items.split('\n').map(x => x.trim()).filter(Boolean) })),
-                published, order: edit?.order ?? 0,
-              })}
-              disabled={mut.isPending}
-              className="rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-50"
-            >
-              {mut.isPending ? <Loader2 className="h-4 w-4 animate-spin inline" /> : null} {edit ? 'Update' : 'Create'}
-            </button>
-            <button onClick={reset} className="rounded-lg border px-4 py-2 text-sm">Cancel</button>
           </div>
         </div>
       )}

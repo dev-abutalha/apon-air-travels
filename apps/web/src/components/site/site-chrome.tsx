@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { Plane } from 'lucide-react';
 import { Footer } from './footer';
 import { Header } from './header';
 
@@ -27,15 +26,26 @@ const defaultSettings = {
   ],
 };
 
-export function SiteChrome({ children }: { children: React.ReactNode }) {
+type SiteSettings = React.ComponentProps<typeof Footer>['settings'];
+
+export function SiteChrome({
+  children,
+  initialSettings,
+}: {
+  children: React.ReactNode;
+  initialSettings?: SiteSettings | null;
+}) {
   const pathname = usePathname();
-  const [settings, setSettings] = useState<React.ComponentProps<typeof Footer>['settings']>(defaultSettings);
-  const [settingsLoaded, setSettingsLoaded] = useState(false);
+  const [settings, setSettings] = useState<SiteSettings>(initialSettings ?? defaultSettings);
+  const [settingsLoaded, setSettingsLoaded] = useState(Boolean(initialSettings));
   const [showHomeLoader, setShowHomeLoader] = useState(() => pathname === '/');
   const [loaderFading, setLoaderFading] = useState(false);
   const loaderStartedAt = useRef(Date.now());
 
   useEffect(() => {
+    // Settings were already loaded on the server, so there is nothing to fetch.
+    if (initialSettings) return;
+
     const controller = new AbortController();
     fetch('/api/settings', { signal: controller.signal })
       .then((response) => (response.ok ? response.json() : null))
@@ -47,7 +57,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
       .catch(() => undefined)
       .finally(() => setSettingsLoaded(true));
     return () => controller.abort();
-  }, []);
+  }, [initialSettings]);
 
   useEffect(() => {
     if (!showHomeLoader || loaderFading) return;
@@ -89,17 +99,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
                 alt={settings.logo.alt || settings.siteName}
                 className="mb-8 h-auto max-h-24 w-auto max-w-[260px] object-contain"
               />
-            ) : (
-              <div className="mb-8 flex items-center gap-3 text-[#063d7a]">
-                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500 to-yellow-400 text-white shadow-lg shadow-blue-900/15">
-                  <Plane className="h-7 w-7" />
-                </span>
-                <span className="text-left">
-                  <b className="block text-lg font-extrabold uppercase tracking-tight">{settings.siteName}</b>
-                  <small className="text-[9px] font-bold tracking-[.18em] text-[#e7263f]">LET&apos;S COME &amp; FLY!</small>
-                </span>
-              </div>
-            )}
+            ) : null}
             <div className="h-1 w-40 overflow-hidden rounded-full bg-blue-100">
               <div className="h-full w-2/5 animate-[loader-sweep_1.1s_ease-in-out_infinite] rounded-full bg-gradient-to-r from-[#0753a2] to-[#f5bc00]" />
             </div>

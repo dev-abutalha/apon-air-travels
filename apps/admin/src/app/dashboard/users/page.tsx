@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Plus, Pencil, Trash2, Loader2, ToggleLeft, ToggleRight } from 'lucide-react';
 import { PageHeading } from '@/components/page-heading';
+import { FormActionBar } from '@/components/form-action-bar';
 
 const roles = ['admin', 'editor', 'content-writer', 'seo-manager'];
 
@@ -43,8 +44,8 @@ export default function UsersPage() {
       if (!r.ok) throw new Error();
       return r.json();
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['users'] });
+    onSuccess: async () => {
+      await qc.invalidateQueries({ queryKey: ['users'], refetchType: 'all' });
       reset();
     },
   });
@@ -58,7 +59,7 @@ export default function UsersPage() {
       });
       if (!r.ok) throw new Error();
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['users'] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['users'], refetchType: 'all' }),
   });
 
   const del = useMutation({
@@ -66,7 +67,7 @@ export default function UsersPage() {
       const r = await fetch(`/api/users/${id}`, { method: 'DELETE' });
       if (!r.ok) throw new Error();
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['users'] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['users'], refetchType: 'all' }),
   });
 
   const openEdit = (u: any) => {
@@ -88,22 +89,20 @@ export default function UsersPage() {
 
       {show && (
         <div className="mb-6 rounded-2xl border border-blue-100 bg-white p-6 shadow-lg shadow-blue-950/[.03]">
-          <h2 className="mb-4 text-lg font-semibold">{edit ? 'Edit' : 'Add'} User</h2>
+          <FormActionBar
+            className="-mx-6 -mt-6 mb-5 rounded-t-2xl px-6"
+            title={`${edit ? 'Edit' : 'Add'} User`}
+            description="Save team member details below."
+            saving={mut.isPending}
+            saveLabel={edit ? 'Update' : 'Save'}
+            onCancel={reset}
+            onSave={() => mut.mutate(edit ? { name, email, role, password: password || undefined } : { name, email, role, password })}
+          />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div><label className="block text-sm font-medium mb-1">Name</label><input value={name} onChange={e => setName(e.target.value)} className="w-full rounded-lg border px-3 py-2 text-sm" /></div>
             <div><label className="block text-sm font-medium mb-1">Email</label><input type="email" value={email} onChange={e => setEmail(e.target.value)} className="w-full rounded-lg border px-3 py-2 text-sm" /></div>
             <div><label className="block text-sm font-medium mb-1">{edit ? 'New Password (leave blank to keep)' : 'Password'}</label><input type="password" value={password} onChange={e => setPassword(e.target.value)} className="w-full rounded-lg border px-3 py-2 text-sm" /></div>
             <div><label className="block text-sm font-medium mb-1">Role</label><select value={role} onChange={e => setRole(e.target.value)} className="w-full rounded-lg border px-3 py-2 text-sm">{roles.map(r => <option key={r} value={r}>{r}</option>)}</select></div>
-          </div>
-          <div className="mt-4 flex gap-2">
-            <button
-              onClick={() => mut.mutate(edit ? { name, email, role, password: password || undefined } : { name, email, role, password })}
-              disabled={mut.isPending}
-              className="rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-50"
-            >
-              {mut.isPending ? <Loader2 className="h-4 w-4 animate-spin inline" /> : null} {edit ? 'Update' : 'Create'}
-            </button>
-            <button onClick={reset} className="rounded-lg border px-4 py-2 text-sm">Cancel</button>
           </div>
         </div>
       )}
