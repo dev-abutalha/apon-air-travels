@@ -4,8 +4,8 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ['mongoose', 'mongodb'],
   experimental: {
     // Reuse visited dynamic routes during client navigation so returning to a
-    // page does not request its server-rendered payload again for one minute.
-    staleTimes: { dynamic: 60 },
+    // page does not request its server-rendered payload again for five minutes.
+    staleTimes: { dynamic: 300 },
   },
   images: {
     remotePatterns: [

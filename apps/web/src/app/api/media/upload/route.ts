@@ -14,7 +14,7 @@ export async function POST(request: Request) {
     if (!session) return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
 
     await connectDB();
-    const user = await User.findOne({ _id: session.userId, active: true }).select('role').lean();
+    const user = await User.findOne({ _id: session.userId, active: true }).select('role');
     if (user?.role !== 'admin') {
       return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
     }

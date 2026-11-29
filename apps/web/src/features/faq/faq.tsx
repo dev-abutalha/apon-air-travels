@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { SectionHeading } from '@/components/site/section-heading';
 
 export interface FAQItem {
@@ -37,9 +38,9 @@ export function FAQSection({ faqs, showAll = false }: { faqs: FAQItem[]; showAll
         {!showAll && faqs.length > 5 && (
           <p className="mt-8 text-center text-sm text-slate-500">
             View more on the{' '}
-            <a href="/faq" className="font-medium text-blue-700 hover:underline">
+            <Link href="/faq" className="font-medium text-blue-700 hover:underline">
               FAQ page
-            </a>
+            </Link>
           </p>
         )}
       </div>

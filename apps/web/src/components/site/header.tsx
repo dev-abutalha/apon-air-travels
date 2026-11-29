@@ -69,6 +69,7 @@ export function Header({ nav, siteName, logo, darkBackgroundLogo, contactPhone, 
             <Link
               key={item.href}
               href={item.href}
+              prefetch
               className={`border-b-2 px-2.5 py-2 text-[12px] font-semibold transition-colors ${
                 pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href))
                   ? isHome ? '!border-[#f5bc00] text-white' : '!border-[#f5bc00] text-[#063d7a]'
@@ -98,6 +99,7 @@ export function Header({ nav, siteName, logo, darkBackgroundLogo, contactPhone, 
             <Link
               key={item.href}
               href={item.href}
+              prefetch
               onClick={() => setOpen(false)}
               className={`block px-4 py-3 text-sm font-medium ${
                 pathname === item.href ? 'bg-blue-50 text-blue-700' : 'text-slate-700 hover:bg-slate-100'

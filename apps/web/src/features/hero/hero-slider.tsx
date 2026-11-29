@@ -87,7 +87,11 @@ export function HeroSlider({ slides, contact }: { slides: HeroSlideData[]; conta
             {contact?.email && <a href={`mailto:${contact.email}`} className="flex items-center gap-2.5 transition hover:text-yellow-200"><Mail className="h-4 w-4 text-yellow-300" /> {contact.email}</a>}
             {(contact?.address?.city || contact?.address?.country) && <span className="flex items-center gap-2.5 text-white/80"><MapPin className="h-4 w-4 shrink-0 text-yellow-300" /> {[contact?.address?.city, contact?.address?.country].filter(Boolean).join(', ')}</span>}
           </div>
-          <a href={contact?.whatsapp ? `https://wa.me/${contact.whatsapp.replace(/\D/g, '')}` : '/contact'} className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-white px-3 py-3 text-xs font-bold text-[#063d7a] transition hover:-translate-y-0.5 hover:bg-yellow-100"><MessageCircle className="h-4 w-4" /> Chat on WhatsApp</a>
+          {contact?.whatsapp ? (
+            <a href={`https://wa.me/${contact.whatsapp.replace(/\D/g, '')}`} className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-white px-3 py-3 text-xs font-bold text-[#063d7a] transition hover:-translate-y-0.5 hover:bg-yellow-100"><MessageCircle className="h-4 w-4" /> Chat on WhatsApp</a>
+          ) : (
+            <Link href="/contact" className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-white px-3 py-3 text-xs font-bold text-[#063d7a] transition hover:-translate-y-0.5 hover:bg-yellow-100"><MessageCircle className="h-4 w-4" /> Chat on WhatsApp</Link>
+          )}
         </aside>
       </div>
 
