@@ -64,6 +64,12 @@ html { scroll-behavior: smooth; }
 .hero-slide-content { animation: hero-content-in 650ms 100ms cubic-bezier(.2,.7,.25,1) both; }
 .hero-orb { animation: hero-orb-float 10s ease-in-out infinite; }
 
+@keyframes loader-sweep {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(260%); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-slide-image, .hero-slide-content, .hero-orb { animation: none; }
+  .animate-\[loader-sweep_1\.1s_ease-in-out_infinite\] { animation: none; }
 }
