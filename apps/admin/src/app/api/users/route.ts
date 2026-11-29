@@ -1,15 +1,20 @@
 import { NextResponse } from 'next/server';
+import { authorizeApi } from '@/lib/api-auth';
 import { connectDB } from '@/lib/db';
 import { User } from '@apon-air/database';
 import { hashPassword } from '@apon-air/auth';
 
-export async function GET() {
+export async function GET(request: Request) {
+  const authError = await authorizeApi(request, { roles: ['admin'] });
+  if (authError) return authError;
   await connectDB();
   const users = await User.find().select('-password').sort({ createdAt: -1 });
   return NextResponse.json(users);
 }
 
 export async function POST(request: Request) {
+  const authError = await authorizeApi(request, { roles: ['admin'] });
+  if (authError) return authError;
   try {
     await connectDB();
     const { name, email, password, role } = await request.json();

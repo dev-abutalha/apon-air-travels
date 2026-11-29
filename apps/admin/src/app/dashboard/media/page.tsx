@@ -3,6 +3,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Upload, Trash2, Copy, Loader2, X, ExternalLink } from 'lucide-react';
 import { useState, useRef } from 'react';
+import { PageHeading } from '@/components/page-heading';
 
 export default function MediaPage() {
   const qc = useQueryClient();
@@ -25,10 +26,9 @@ export default function MediaPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Media Library</h1>
-        <div><input type="file" ref={input} onChange={upload} className="hidden" accept="image/*" /><button onClick={() => input.current?.click()} disabled={uploading} className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"><Upload className="h-4 w-4" /> {uploading ? 'Uploading...' : 'Upload'}</button></div>
-      </div>
+      <PageHeading title="Media library" description="Upload, preview, and reuse your website images from one shared library." actions={
+        <div><input type="file" ref={input} onChange={upload} className="hidden" accept="image/*" /><button onClick={() => input.current?.click()} disabled={uploading} className="flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-800 disabled:opacity-50"><Upload className="h-4 w-4" /> {uploading ? 'Uploading...' : 'Upload image'}</button></div>
+      } />
       {!data?.length ? <div className="rounded-xl border bg-card p-12 text-center text-muted-foreground">No media yet</div> : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
           {data.map((m: any) => <div key={m._id} className="group relative cursor-pointer overflow-hidden rounded-xl border bg-card" onClick={() => setPreview(m)}>

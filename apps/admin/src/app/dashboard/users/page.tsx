@@ -3,6 +3,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Plus, Pencil, Trash2, Loader2, ToggleLeft, ToggleRight } from 'lucide-react';
+import { PageHeading } from '@/components/page-heading';
 
 const roles = ['admin', 'editor', 'content-writer', 'seo-manager'];
 
@@ -79,15 +80,14 @@ export default function UsersPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Users</h1>
-        <button onClick={() => { reset(); setShow(true); }} className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
+      <PageHeading title="Team members" description="Invite staff and control who can access the Apon Air Travels workspace." actions={
+        <button onClick={() => { reset(); setShow(true); }} className="flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-800">
           <Plus className="h-4 w-4" /> Add User
         </button>
-      </div>
+      } />
 
       {show && (
-        <div className="mb-6 rounded-xl border bg-card p-6 shadow-sm">
+        <div className="mb-6 rounded-2xl border border-blue-100 bg-white p-6 shadow-lg shadow-blue-950/[.03]">
           <h2 className="mb-4 text-lg font-semibold">{edit ? 'Edit' : 'Add'} User</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div><label className="block text-sm font-medium mb-1">Name</label><input value={name} onChange={e => setName(e.target.value)} className="w-full rounded-lg border px-3 py-2 text-sm" /></div>
@@ -108,7 +108,7 @@ export default function UsersPage() {
         </div>
       )}
 
-      <div className="rounded-xl border bg-card shadow-sm">
+      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b bg-muted/50">

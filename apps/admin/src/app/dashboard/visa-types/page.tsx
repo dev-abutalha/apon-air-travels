@@ -1,8 +1,9 @@
 'use client';
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { Plus, Pencil, Trash2, Loader2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Plus, Pencil, Trash2, Loader2, Search, ArrowLeft } from 'lucide-react';
+import { PageHeading } from '@/components/page-heading';
 
 export default function VisaTypesPage() {
   const qc = useQueryClient();
@@ -35,6 +36,8 @@ export default function VisaTypesPage() {
   const [duration, setDuration] = useState('');
   const [processingTime, setProcessingTime] = useState('');
   const [published, setPublished] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
 
   const reset = () => {
     setShow(false); setEdit(null); setCountryId(''); setTitle(''); setSlug('');
@@ -75,19 +78,30 @@ export default function VisaTypesPage() {
     setShow(true);
   };
 
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('entry') === 'new') {
+      setShow(true);
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  }, []);
+
   const inputClass = 'w-full rounded-lg border px-3 py-2 text-sm';
+  const filteredVisaTypes = (data || []).filter((visa: any) => {
+    const matchesSearch = `${visa.title} ${visa.slug} ${visa.countryId?.name || ''}`.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus = statusFilter === 'all' || (statusFilter === 'published' ? visa.published : !visa.published);
+    return matchesSearch && matchesStatus;
+  });
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Visa Types</h1>
-        <button onClick={() => { reset(); setShow(true); }} className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
-          <Plus className="h-4 w-4" /> Add Visa Type
-        </button>
-      </div>
+      <PageHeading title="Visa types" description="Create visa products, assign destinations, and keep fees and processing details current." actions={
+        show
+          ? <button onClick={reset} className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"><ArrowLeft className="h-4 w-4" /> Back to visa types</button>
+          : <button onClick={() => { reset(); setShow(true); }} className="flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-800"><Plus className="h-4 w-4" /> Add Visa Type</button>
+      } />
 
       {show && (
-        <div className="mb-6 rounded-xl border bg-card p-6 shadow-sm">
+        <div className="mb-6 rounded-2xl border border-blue-100 bg-white p-6 shadow-lg shadow-blue-950/[.03]">
           <h2 className="mb-4 text-lg font-semibold">{edit ? 'Edit' : 'Add'} Visa Type</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
@@ -126,7 +140,13 @@ export default function VisaTypesPage() {
         </div>
       )}
 
-      <div className="rounded-xl border bg-card shadow-sm">
+      {!show && <>
+      <div className="mb-3 flex flex-wrap items-center gap-3">
+        <label className="relative min-w-[220px] flex-1 sm:max-w-sm"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Search visa types..." className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100" /></label>
+        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700"><option value="all">All statuses</option><option value="published">Published</option><option value="draft">Draft</option></select>
+        <span className="text-xs font-medium text-slate-500">{filteredVisaTypes.length} entries</span>
+      </div>
+      <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b bg-muted/50">
@@ -140,9 +160,9 @@ export default function VisaTypesPage() {
           <tbody>
             {isLoading ? (
               <tr><td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">Loading...</td></tr>
-            ) : !data?.length ? (
-              <tr><td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">No visa types yet</td></tr>
-            ) : data.map((v: any) => (
+            ) : !filteredVisaTypes.length ? (
+              <tr><td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">No visa types match this search.</td></tr>
+            ) : filteredVisaTypes.map((v: any) => (
               <tr key={v._id} className="border-b last:border-0 hover:bg-muted/50">
                 <td className="px-4 py-3 font-medium">{v.title}</td>
                 <td className="px-4 py-3 text-muted-foreground">{v.countryId?.name || '—'}</td>
@@ -163,6 +183,7 @@ export default function VisaTypesPage() {
           </tbody>
         </table>
       </div>
+      </>}
     </div>
   );
 }

@@ -7,6 +7,11 @@ import { cookies } from 'next/headers';
 
 export async function POST(request: Request) {
   try {
+    const origin = request.headers.get('origin');
+    if (!origin || origin !== new URL(request.url).origin) {
+      return NextResponse.json({ success: false, error: 'Invalid request origin' }, { status: 403 });
+    }
+
     await connectDB();
     const { email, password } = await request.json();
 

@@ -2,7 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
-import { ImagePlus, Upload, X, Trash2 } from 'lucide-react';
+import { ImagePlus, Upload, X, Trash2, Eye, Check } from 'lucide-react';
 import { useToast } from '@/components/toaster';
 
 interface Props {
@@ -16,6 +16,7 @@ export default function ImagePicker({ label, value, onChange }: Props) {
   const { toast } = useToast();
   const input = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   const { data } = useQuery({
     queryKey: ['media'],
@@ -68,25 +69,33 @@ export default function ImagePicker({ label, value, onChange }: Props) {
   return (
     <div>
       <label className="mb-1 block text-sm font-medium">{label}</label>
-      <div className="flex items-center gap-3">
-        <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg border bg-muted">
+      <div className="grid gap-4 rounded-xl border bg-white p-4 sm:grid-cols-[180px_1fr]">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-lg border bg-slate-50">
           {value ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={value} alt="" className="h-full w-full object-cover" />
+            <img src={value} alt={`${label} preview`} className="h-full w-full object-contain" />
           ) : (
-            <div className="flex h-full w-full items-center justify-center text-muted-foreground">
-              <ImagePlus className="h-5 w-5" />
+            <div className="flex h-full flex-col items-center justify-center gap-2 text-slate-400">
+              <ImagePlus className="h-7 w-7" />
+              <span className="text-xs">No image selected</span>
             </div>
           )}
+          {value && (
+            <button type="button" onClick={() => setPreviewOpen(true)} className="absolute bottom-2 right-2 inline-flex items-center gap-1.5 rounded-lg bg-slate-950/80 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-slate-950">
+              <Eye className="h-3.5 w-3.5" /> Preview
+            </button>
+          )}
         </div>
-        <div className="flex-1">
+        <div className="min-w-0">
+          <p className="mb-1 text-sm font-semibold text-slate-800">{value ? 'Current image' : 'Choose an image'}</p>
+          <p className="mb-3 break-all text-xs text-slate-500">{value || 'Upload a new image or select one from your media library.'}</p>
           <input
             value={value}
             onChange={(e) => onChange(e.target.value)}
             placeholder="https://... or /uploads/..."
             className="w-full rounded-lg border px-3 py-2 text-sm"
           />
-          <div className="mt-1.5 flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => setOpen(true)}
@@ -118,7 +127,7 @@ export default function ImagePicker({ label, value, onChange }: Props) {
       <input
         type="file"
         ref={input}
-        accept="image/*"
+        accept="image/avif,image/gif,image/jpeg,image/png,image/webp"
         className="hidden"
         onChange={(e) => {
           const file = e.target.files?.[0];
@@ -126,6 +135,29 @@ export default function ImagePicker({ label, value, onChange }: Props) {
           e.target.value = '';
         }}
       />
+
+      {previewOpen && value && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/75 p-4" onClick={() => setPreviewOpen(false)}>
+          <div className="w-full max-w-4xl overflow-hidden rounded-2xl bg-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between border-b px-5 py-4">
+              <div className="min-w-0">
+                <p className="font-semibold text-slate-900">{label} preview</p>
+                <p className="truncate text-xs text-slate-500">{value}</p>
+              </div>
+              <button type="button" onClick={() => setPreviewOpen(false)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label="Close image preview">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="flex max-h-[75vh] items-center justify-center bg-slate-100 p-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={value} alt={`${label} full preview`} className="max-h-[70vh] max-w-full object-contain" />
+            </div>
+            <div className="flex items-center gap-2 border-t px-5 py-3 text-xs text-emerald-700">
+              <Check className="h-4 w-4" /> This image is selected for this entry.
+            </div>
+          </div>
+        </div>
+      )}
 
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setOpen(false)}>

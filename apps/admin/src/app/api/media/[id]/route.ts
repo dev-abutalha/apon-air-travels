@@ -1,9 +1,12 @@
 import { NextResponse } from 'next/server';
+import { authorizeApi } from '@/lib/api-auth';
 import { connectDB } from '@/lib/db';
 import { Media } from '@apon-air/database';
 import { deleteAsset } from '@apon-air/lib';
 
-export async function DELETE(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const authError = await authorizeApi(request, {});
+  if (authError) return authError;
   const { id } = await params;
   await connectDB();
   const media = await Media.findByIdAndDelete(id);

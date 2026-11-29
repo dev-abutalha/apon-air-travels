@@ -2,6 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Trash2, Check, Loader2 } from 'lucide-react';
+import { PageHeading } from '@/components/page-heading';
 
 const statusStyles: Record<string, string> = {
   new: 'bg-yellow-50 text-yellow-700',
@@ -42,7 +43,7 @@ export default function MessagesPage() {
 
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-bold">Messages</h1>
+      <PageHeading title="Messages" description="Review customer enquiries, track follow-ups, and keep your inbox organized." />
       {isLoading ? (
         <p className="rounded-xl border bg-card p-12 text-center text-muted-foreground">Loading...</p>
       ) : !data?.length ? (

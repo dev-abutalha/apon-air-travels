@@ -1,8 +1,10 @@
 'use client';
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { Plus, Pencil, Trash2, Loader2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Plus, Pencil, Trash2, Loader2, ArrowLeft } from 'lucide-react';
+import ImagePicker from '@/components/image-picker';
+import { PageHeading } from '@/components/page-heading';
 
 export default function GalleryPage() {
   const qc = useQueryClient();
@@ -19,7 +21,7 @@ export default function GalleryPage() {
   const [title, setTitle] = useState('');
   const [slug, setSlug] = useState('');
   const [description, setDescription] = useState('');
-  const [imageUrls, setImageUrls] = useState('');
+  const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [published, setPublished] = useState(true);
 
   const mut = useMutation({
@@ -52,7 +54,7 @@ export default function GalleryPage() {
     setTitle('');
     setSlug('');
     setDescription('');
-    setImageUrls('');
+    setImageUrls([]);
     setPublished(true);
   };
 
@@ -61,35 +63,63 @@ export default function GalleryPage() {
     setShow(true);
   };
 
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('entry') === 'new') {
+      setEdit(null);
+      setTitle('');
+      setSlug('');
+      setDescription('');
+      setImageUrls([]);
+      setPublished(true);
+      setShow(true);
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+  }, []);
+
   const openEdit = (a: any) => {
     setEdit(a);
     setTitle(a.title);
     setSlug(a.slug);
     setDescription(a.description || '');
-    setImageUrls((a.images || []).map((i: any) => i.url).join('\n'));
+    setImageUrls((a.images || []).map((i: any) => i.url));
     setPublished(a.published ?? true);
     setShow(true);
   };
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Gallery Albums</h1>
-        <button onClick={openNew} className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
-          <Plus className="h-4 w-4" /> New Album
-        </button>
-      </div>
+      <PageHeading title="Gallery" description="Build photo albums and choose the cover image visitors see on the public website." actions={
+        show
+          ? <button onClick={reset} className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"><ArrowLeft className="h-4 w-4" /> Back to gallery</button>
+          : <button onClick={openNew} className="flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-800"><Plus className="h-4 w-4" /> New Album</button>
+      } />
 
       {show && (
-        <div className="mb-6 rounded-xl border bg-card p-6 shadow-sm">
+        <div className="mb-6 rounded-2xl border border-blue-100 bg-white p-6 shadow-lg shadow-blue-950/[.03]">
           <h2 className="mb-4 text-lg font-semibold">{edit ? 'Edit' : 'New'} Album</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div><label className="block text-sm font-medium mb-1">Title</label><input value={title} onChange={e => setTitle(e.target.value)} className="w-full rounded-lg border px-3 py-2 text-sm" /></div>
             <div><label className="block text-sm font-medium mb-1">Slug</label><input value={slug} onChange={e => setSlug(e.target.value)} className="w-full rounded-lg border px-3 py-2 text-sm" /></div>
             <div className="sm:col-span-2"><label className="block text-sm font-medium mb-1">Description</label><input value={description} onChange={e => setDescription(e.target.value)} className="w-full rounded-lg border px-3 py-2 text-sm" /></div>
             <div className="sm:col-span-2">
-              <label className="block text-sm font-medium mb-1">Image URLs (one per line)</label>
-              <textarea value={imageUrls} onChange={e => setImageUrls(e.target.value)} className="w-full rounded-lg border px-3 py-2 text-sm" rows={5} placeholder="https://example.com/image1.jpg&#10;https://example.com/image2.jpg" />
+              <div className="mb-3 flex items-center justify-between">
+                <div>
+                  <label className="block text-sm font-medium">Album images</label>
+                  <p className="mt-1 text-xs text-muted-foreground">Upload or choose each image. The first image is used as the cover.</p>
+                </div>
+                <button type="button" onClick={() => setImageUrls((urls) => [...urls, ''])} className="flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium hover:bg-accent">
+                  <Plus className="h-3.5 w-3.5" /> Add image
+                </button>
+              </div>
+              <div className="space-y-3">
+                {imageUrls.map((url, index) => (
+                  <div key={index} className="flex items-start gap-3">
+                    <div className="min-w-0 flex-1"><ImagePicker label={`Album image ${index + 1}`} value={url} onChange={(value) => setImageUrls((urls) => urls.map((item, itemIndex) => itemIndex === index ? value : item))} /></div>
+                    <button type="button" onClick={() => setImageUrls((urls) => urls.filter((_, itemIndex) => itemIndex !== index))} className="mt-7 rounded-lg border p-2 text-red-600 hover:bg-red-50" title="Remove image"><Trash2 className="h-4 w-4" /></button>
+                  </div>
+                ))}
+                {!imageUrls.length && <div className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">No images added yet.</div>}
+              </div>
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">Published</label>
@@ -106,10 +136,10 @@ export default function GalleryPage() {
                 slug,
                 description,
                 published,
-                images: imageUrls.split('\n').map((u) => u.trim()).filter(Boolean).map((url) => ({ url })),
-                coverImage: imageUrls.split('\n').map((u) => u.trim()).filter(Boolean)[0]
-                  ? { url: imageUrls.split('\n').map((u) => u.trim()).filter(Boolean)[0] }
-                  : undefined,
+                images: imageUrls.map((url) => url.trim()).filter(Boolean).map((url) => ({ url })),
+                coverImage: imageUrls.map((url) => url.trim()).filter(Boolean)[0]
+                  ? { url: imageUrls.map((url) => url.trim()).filter(Boolean)[0] }
+                  : null,
               })}
               disabled={mut.isPending}
               className="rounded-lg bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-50"
@@ -121,7 +151,7 @@ export default function GalleryPage() {
         </div>
       )}
 
-      <div className="rounded-xl border bg-card shadow-sm">
+      {!show && <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
         {isLoading ? (
           <p className="p-8 text-center text-muted-foreground">Loading...</p>
         ) : !data?.length ? (
@@ -154,7 +184,7 @@ export default function GalleryPage() {
             ))}
           </div>
         )}
-      </div>
+      </div>}
     </div>
   );
 }

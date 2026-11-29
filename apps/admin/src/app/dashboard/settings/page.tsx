@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import { Save, Loader2, Plus, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
 import ImagePicker from '@/components/image-picker';
 import { useToast } from '@/components/toaster';
+import { PageHeading } from '@/components/page-heading';
 
 interface NavItem {
   label: string;
@@ -105,19 +106,18 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Site Settings</h1>
+      <PageHeading title="Site settings" description="Manage branding, public contact details, navigation, and website content." actions={
         <button
           onClick={() => mut.mutate(form)}
           disabled={mut.isPending}
-          className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground disabled:opacity-50"
+          className="flex items-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-800 disabled:opacity-50"
         >
           {mut.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           {mut.isPending ? 'Saving...' : 'Save Changes'}
         </button>
-      </div>
+      } />
 
-      <div className="rounded-xl border bg-card p-6 shadow-sm">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="mb-4 text-lg font-semibold">Branding</h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div><label className="block text-sm font-medium mb-1">Site Name</label><input value={form.siteName} onChange={e => set('siteName', e.target.value)} className={inputClass} /></div>
@@ -157,7 +157,7 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      <div className="rounded-xl border bg-card p-6 shadow-sm">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="mb-4 text-lg font-semibold">Contact Information</h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div><label className="block text-sm font-medium mb-1">Email</label><input value={form.contactEmail} onChange={e => set('contactEmail', e.target.value)} className={inputClass} /></div>
@@ -170,7 +170,7 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      <div className="rounded-xl border bg-card p-6 shadow-sm">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="mb-4 text-lg font-semibold">Social Links</h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {Object.keys(form.socialLinks).map((key) => (
@@ -182,7 +182,7 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      <div className="rounded-xl border bg-card p-6 shadow-sm">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="mb-4 text-lg font-semibold">Statistics</h2>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {Object.keys(form.statistics).map((key) => (
@@ -199,7 +199,7 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      <div className="rounded-xl border bg-card p-6 shadow-sm">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="mb-4 text-lg font-semibold">Why Choose Us</h2>
         <div className="space-y-2">
           {form.whyChooseUs.map((item: string, i: number) => (
@@ -228,7 +228,7 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      <div className="rounded-xl border bg-card p-6 shadow-sm">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-semibold">Navigation Menu</h2>
           <button onClick={addNavItem} className="flex items-center gap-2 rounded-lg border px-4 py-2 text-sm">

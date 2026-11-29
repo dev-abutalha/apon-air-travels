@@ -11,7 +11,7 @@ export async function GET() {
     }
 
     await connectDB();
-    const user = await User.findById(session.userId).select('-password');
+    const user = await User.findOne({ _id: session.userId, active: true }).select('-password');
     if (!user) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
